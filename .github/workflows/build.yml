@@ -1,0 +1,29 @@
+name: Build AtibCord
+
+on:
+  push:
+    branches: [github]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: node scripts/build.mjs --release-branch main --build-minify
+      - name: Publish to dist branch
+        run: |
+          mkdir out
+          cp dist/kettu.min.js out/atibcord.min.js
+          cd out
+          git init -b dist
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Build AtibCord"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" dist
